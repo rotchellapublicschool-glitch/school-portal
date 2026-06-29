@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>My Dashboard</h1>
+    <div id="info">Loading...</div>
+    <button onclick="logout()">Logout</button>
+  </div>
+  <script src="script.js"></script>
+  <script>
+    if (!localStorage.getItem('token')) {
+      window.location.href = '/login.html';
+    }
+
+    async function load() {
+      const res = await fetch('/api/student/me', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      if (res.status === 401) { logout(); return; }
+      const d = await res.json();
+      document.getElementById('info').innerHTML = 
+        '<h2>Welcome, ' + d.name + '!</h2>' +
+        '<p><strong>Class:</strong> ' + d.class + '</p>' +
+        '<p><strong>Student ID:</strong> ' + (d.studentId || 'N/A') + '</p>' +
+        '<h3>Grades:</h3>' +
+        '<p>Math: ' + (d.grades && d.grades.math ? d.grades.math : 'N/A') + '</p>' +
+        '<p>Science: ' + (d.grades && d.grades.science ? d.grades.science : 'N/A') + '</p>' +
+        '<p>English: ' + (d.grades && d.grades.english ? d.grades.english : 'N/A') + '</p>' +
+        '<p><strong>Attendance:</strong> ' + (d.attendance ? d.attendance + '%' : 'N/A') + '</p>' +
+        '<p><strong>Notes:</strong> ' + (d.notes || 'None') + '</p>';
+    }
+    load();
+  </script>
+</body>
+</html>

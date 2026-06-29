@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Admin Panel</h1>
+    <input type="text" id="s" placeholder="Search students..." oninput="search()">
+    <div id="list">Loading...</div>
+    <button onclick="logout()">Logout</button>
+  </div>
+  <script src="script.js"></script>
+  <script>
+    if (!localStorage.getItem('token')) {
+      window.location.href = '/login.html';
+    }
+
+    async function load() {
+      const res = await fetch('/api/school/students', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      if (res.status === 401) { logout(); return; }
+      show(await res.json());
+    }
+
+    async function search() {
+      const q = document.getElementById('s').value;
+      if (!q) { load(); return; }
+      const res = await fetch('/api/school/search?q=' + q, {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      show(await res.json());
+    }
+
+    function show(students) {
+      if (students.length === 0) {
+        document.getElementById('list').innerHTML = '<p>No students found.</p>';
+        return;
+      }
+      let html = '';
+      students.forEach(function(s) {
+        html += '<div class="card">' +
+          '<h3>' + s.name + '</h3>' +
+          '<p><strong>Class:</strong> ' + (s.class || 'N/A') + ' | <strong>ID:</strong> ' + (s.studentId || 'N/A') + '</p>' +
+          '<p><strong>Email:</strong> ' + s.email + '</p>' +
+          '<p><strong>Attendance:</strong> ' + (s.attendance ? s.attendance + '%' : 'N/A') + '</p>' +
+          '<p><strong>Grades:</strong> Math: ' + (s.grades && s.grades.math ? s.grades.math : '-') + ', Science: ' + (s.grades && s.grades.science ? s.grades.science : '-') + ', English: ' + (s.grades && s.grades.english ? s.grades.english : '-') + '</p>' +
+          '<p><strong>Notes:</strong> ' + (s.notes || 'None') + '</p>' +
+          '</div>';
+      });
+      document.getElementById('list').innerHTML = html;
+    }
+    load();
+  </script>
+</body>
+</html>
